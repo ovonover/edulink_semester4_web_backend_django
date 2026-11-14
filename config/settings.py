@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +23,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-j$xwsml_0yv0f4=i=i)ss57b&#7d-pm6=7(wx_zz@%fxr79o#d'
+# SECRET_KEY = 'django-insecure-j$xwsml_0yv0f4=i=i)ss57b&#7d-pm6=7(wx_zz@%fxr79o#d'
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"
 
 # Application definition
 
@@ -37,6 +46,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    "accounts",
+    "catalog",
+    "cart",
+    "orders",
+    "analytics",
+    "ml_client",
 ]
 
 MIDDLEWARE = [
@@ -54,7 +70,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -75,18 +91,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'clothes_db',
-        'USER': 'clothes_user',
-        'PASSWORD': 'ClothesUser12345',
-        'HOST': '127.0.0.1',
-        'PORT': '3306',
-        # 'OPTIONS': {
-        #     'init_command': ''
-        # },
+        # 'NAME': 'clothes_db',
+        'NAME': os.getenv('MYSQL_DATABASE'),
+        # 'USER': 'clothes_user',
+        'USER': os.getenv('MYSQL_USER'),
+        # 'PASSWORD': 'ClothesUser12345',
+        'PASSWORD': os.getenv('MYSQL_PASSWORD'),
+        # 'HOST': '127.0.0.1',
+        'HOST': os.getenv('MYSQL_HOST', '127.0.0.1'),
+        # 'PORT': '3306',
+        'PORT': os.getenv('MYSQL_PORT', '3306'),
+        "OPTIONS": {
+            "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     },
     'mongodb': {
-        'ENGINE': 'djongo',
-        'NAME': ''
+        'ENGINE': 'django_mongodb_backend',
+        # 'HOST': 'mongodb://localhost:27017/',
+        'HOST': os.getenv('MONGODB_URI', 'mongodb://localhost:27017/'),
+        # 'NAME': 'clothes_events',
+        'NAME': os.getenv('MONGODB_DATABASE'),
     }
 }
 
