@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Thread & Trend{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My profile</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Account & style preferences</h2>
+        <p class="text-muted small">Tell us about yourself so we can recommend clothes you'll love.</p>
+        <form method="post">
+          {% csrf_token %}
+          <h3 class="h6 mt-2">Account</h3>
+          {{ user_form.as_p }}
+          <h3 class="h6 mt-3">Profile</h3>
+          {{ profile_form.as_p }}
+          <button type="submit" class="btn btn-dark">Save changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h2 class="h5">At a glance</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li><strong>Role:</strong> {{ profile.role }}</li>
+          <li><strong>Tenure:</strong> {{ profile.tenure_days }} days</li>
+          <li><strong>Devices:</strong> {{ profile.total_devices_registered }}</li>
+          <li><strong>Preferred categories:</strong> {{ profile.preferred_categories|join:", "|default:"None selected" }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Recent orders</h2>
+        {% if recent_orders %}
+          <ul class="list-group list-group-flush">
+            {% for o in recent_orders %}
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <a href="{% url 'orders:detail' o.id %}">Order #{{ o.id }}</a>
+                <span class="text-muted small">{{ o.status }} · ${{ o.total_amount }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'orders:history' %}">View all</a>
+        {% else %}
+          <p class="text-muted mb-0">No orders yet. <a href="{% url 'catalog:product_list' %}">Shop clothes</a> to place your first order.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -34,7 +34,7 @@ DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() in ('true', '1', 'yes')
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "home"
+LOGIN_REDIRECT_URL = "home"  # admins are redirected to the portal in accounts.views.RoleLoginView
 LOGOUT_REDIRECT_URL = "home"
 
 # Application definition
@@ -52,7 +52,8 @@ INSTALLED_APPS = [
     "cart",
     "orders",
     "analytics",
-    "ml_client",
+    "ml_integration",
+    "admin_portal",
 ]
 
 MIDDLEWARE = [
@@ -77,6 +78,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'cart.context_processors.cart',
             ],
         },
     },
@@ -105,13 +107,6 @@ DATABASES = {
             "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
         },
     },
-    'mongodb': {
-        'ENGINE': 'django_mongodb_backend',
-        # 'HOST': 'mongodb://localhost:27017/',
-        'HOST': os.getenv('MONGODB_URI', 'mongodb://localhost:27017/'),
-        # 'NAME': 'clothes_events',
-        'NAME': os.getenv('MONGODB_DATABASE'),
-    }
 }
 
 
@@ -150,6 +145,33 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Sessions are used for the shopping cart.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # two weeks
+
+
+# MongoDB (product catalog, reviews, clickstream) is accessed directly with
+# pymongo through catalog.services, not through the Django ORM.
+MONGODB_URI = os.getenv('MONGODB_URI', 'mongodb://localhost:27017/')
+MONGODB_DATABASE = os.getenv('MONGODB_DATABASE', 'clothes_events')
+
+
+# Python ML microservice (FastAPI). Calls are authenticated with a shared key.
+ML_SERVICE_URL = os.getenv('ML_SERVICE_URL', 'http://127.0.0.1:8001')
+ML_SERVICE_API_KEY = os.getenv('ML_SERVICE_API_KEY', '')
+ML_SERVICE_TIMEOUT = float(os.getenv('ML_SERVICE_TIMEOUT', '3'))
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'ml_integration': {'handlers': ['console'], 'level': 'INFO'},
+        'catalog': {'handlers': ['console'], 'level': 'INFO'},
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

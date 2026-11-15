@@ -1,0 +1,44 @@
+<div class="row g-3">
+  <div class="col-md-6">
+    <label class="form-label">Name</label>
+    <input type="text" name="name" class="form-control" value="{{ product.name|default:'' }}" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Category</label>
+    <input type="text" name="category" class="form-control" value="{{ product.category|default:'' }}" placeholder="e.g. T-Shirts, Jeans" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Price (USD)</label>
+    <input type="number" step="0.01" min="0.01" name="price" class="form-control" value="{{ product.price|default:'' }}" required>
+  </div>
+  <div class="col-md-3">
+    <label class="form-label">Stock</label>
+    <input type="number" min="0" name="stock" class="form-control" value="{{ product.stock|default:0 }}" required>
+  </div>
+  <div class="col-md-9">
+    <label class="form-label">Image URL (optional)</label>
+    <input type="url" name="image_url" class="form-control" value="{{ product.image_url|default:'' }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control" rows="3">{{ product.description|default:'' }}</textarea>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Tags (comma separated)</label>
+    <input type="text" name="tags" class="form-control" value="{{ product.tags_str|default:'' }}" placeholder="cotton, casual, summer">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Sizes (comma separated)</label>
+    <input type="text" name="sizes" class="form-control" value="{{ product.sizes_str|default:'' }}" placeholder="S, M, L, XL">
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Colors (comma separated)</label>
+    <input type="text" name="colors" class="form-control" value="{{ product.colors_str|default:'' }}" placeholder="Black, White, Navy">
+  </div>
+  <div class="col-12">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if product.is_active|default_if_none:True %}checked{% endif %}>
+      <label class="form-check-label" for="is_active">Active (visible in clothes catalog)</label>
+    </div>
+  </div>
+</div>

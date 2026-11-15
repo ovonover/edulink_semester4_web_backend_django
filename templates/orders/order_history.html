@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Orders | Thread & Trend{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">My clothing orders</h1>
+{% if orders %}
+  <div class="card shadow-sm"><div class="table-responsive">
+    <table class="table mb-0 align-middle">
+      <thead class="table-light"><tr><th>Order</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td class="fw-semibold">#{{ o.id }}</td>
+          <td>{{ o.created_at|date:"Y-m-d H:i" }}</td>
+          <td><span class="badge {% if o.status == 'COMPLETED' %}text-bg-success{% elif o.status == 'CANCELLED' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">{{ o.status }}</span></td>
+          <td>{{ o.items.count }}</td>
+          <td>${{ o.total_amount }}</td>
+          <td><a class="btn btn-sm btn-outline-dark" href="{% url 'orders:detail' o.id %}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div></div>
+{% else %}
+  <div class="alert alert-light border">You haven't placed any clothing orders yet. <a href="{% url 'catalog:product_list' %}">Start shopping</a>.</div>
+{% endif %}
+{% endblock %}

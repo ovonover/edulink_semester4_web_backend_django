@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ product.name }} | Thread & Trend{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Edit clothing item: {{ product.name }}</h1>
+<div class="card shadow-sm"><div class="card-body">
+  <form method="post">
+    {% csrf_token %}
+    {% include "admin_portal/_product_form_fields.html" with product=product %}
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-dark">Save changes</button>
+      <a href="{% url 'admin_portal:product_management' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | Thread & Trend{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Clothes store admin dashboard</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'admin_portal:product_management' %}">Products</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'admin_portal:churn_monitoring' %}">Churn</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'admin_portal:model_metrics' %}">Model metrics</a>
+  </div>
+</div>
+{% if catalog_error %}<div class="alert alert-warning">{{ catalog_error }}</div>{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Customers</div><div class="fs-4 fw-semibold">{{ customer_count }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Completed orders</div><div class="fs-4 fw-semibold">{{ order_count }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Revenue</div><div class="fs-4 fw-semibold">${{ revenue }}</div></div></div></div>
+  <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted small">Active users (30d)</div><div class="fs-4 fw-semibold">{{ active_users_30d|default:"N/A" }}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Catalog status</h2>
+      {% if catalog_counts %}
+        <ul class="list-unstyled mb-0">
+          <li><strong>Active products:</strong> {{ catalog_counts.products }}</li>
+          <li><strong>Out of stock:</strong> {{ catalog_counts.out_of_stock }}</li>
+        </ul>
+      {% else %}<p class="text-muted mb-0">Unavailable.</p>{% endif %}
+      <hr>
+      <h3 class="h6">ML service</h3>
+      {% if ml_status %}
+        <div class="text-success">Healthy</div>
+        <pre class="small bg-light p-2 rounded mt-2 mb-0">{{ ml_status|safe }}</pre>
+      {% else %}
+        <div class="text-muted">Unavailable (recommendations/churn will use fallbacks).</div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Low stock clothes</h2>
+      {% if low_stock %}
+        <ul class="list-group list-group-flush">
+          {% for p in low_stock %}
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>{{ p.name }} <span class="text-muted small">({{ p.category }})</span></span>
+              <span class="badge text-bg-warning">{{ p.stock }} left</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="text-muted mb-0">No low-stock items or catalog unavailable.</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Recent orders</h2>
+      {% if recent_orders %}
+        <ul class="list-group list-group-flush">
+          {% for o in recent_orders %}
+            <li class="list-group-item d-flex justify-content-between px-0">
+              <span>#{{ o.id }} · {{ o.user.username }}</span>
+              <span class="text-muted small">${{ o.total_amount }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="text-muted mb-0">No orders yet.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

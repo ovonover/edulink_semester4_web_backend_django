@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} | Thread & Trend{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Order #{{ order.id }}</h1>
+  <a href="{% url 'orders:history' %}" class="btn btn-sm btn-outline-secondary">Back to orders</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">Items</h2>
+      <ul class="list-group list-group-flush">
+        {% for item in order.items.all %}
+          <li class="list-group-item d-flex justify-content-between px-0">
+            <div>
+              <div class="fw-semibold">{{ item.product_name }}</div>
+              <div class="text-muted small">{{ item.category }} · Qty {{ item.quantity }} · ${{ item.price }} each</div>
+            </div>
+            <div class="fw-semibold">${% widthratio item.price 1 item.quantity %}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">Summary</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-5">Status</dt><dd class="col-7">{{ order.status }}</dd>
+        <dt class="col-5">Placed</dt><dd class="col-7">{{ order.created_at|date:"Y-m-d H:i" }}</dd>
+        <dt class="col-5">Updated</dt><dd class="col-7">{{ order.updated_at|date:"Y-m-d H:i" }}</dd>
+      </dl>
+      <hr>
+      <div class="d-flex justify-content-between fs-5 fw-semibold"><span>Total</span><span>${{ order.total_amount }}</span></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
