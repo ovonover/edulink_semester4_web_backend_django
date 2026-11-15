@@ -15,10 +15,30 @@
     <label class="form-label">Stock</label>
     <input type="number" min="0" name="stock" class="form-control" value="{{ product.stock|default:0 }}" required>
   </div>
-  <div class="col-md-9">
-    <label class="form-label">Image URL (optional)</label>
-    <input type="url" name="image_url" class="form-control" value="{{ product.image_url|default:'' }}">
+  <div class="col-md-6">
+    <label class="form-label">Upload product image</label>
+    <input type="file" name="image_file" class="form-control" accept="image/*">
+    <div class="form-text">Upload from your computer to add or replace the clothing photo.</div>
   </div>
+  <div class="col-md-6">
+    <label class="form-label">Image URL (optional)</label>
+    <input type="url" name="image_url" class="form-control" value="{{ product.image_url|default:'' }}" placeholder="https://... or leave blank if uploading">
+    <div class="form-text">Use a direct URL, or upload a file above (upload takes priority).</div>
+  </div>
+  {% if product.image_url %}
+  <div class="col-12">
+    <div class="d-flex align-items-center gap-3 p-2 border rounded bg-light">
+      <img src="{{ product.image_url }}" alt="Current image" style="height:80px;width:80px;object-fit:cover" class="rounded border">
+      <div>
+        <div class="small text-muted">Current image</div>
+        <div class="form-check mt-1">
+          <input class="form-check-input" type="checkbox" name="remove_image" id="remove_image">
+          <label class="form-check-label" for="remove_image">Remove current image</label>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
   <div class="col-12">
     <label class="form-label">Description</label>
     <textarea name="description" class="form-control" rows="3">{{ product.description|default:'' }}</textarea>

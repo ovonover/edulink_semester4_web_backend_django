@@ -3,7 +3,7 @@
 {% block content %}
 <h1 class="h3 mb-3">Edit clothing item: {{ product.name }}</h1>
 <div class="card shadow-sm"><div class="card-body">
-  <form method="post">
+  <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {% include "admin_portal/_product_form_fields.html" with product=product %}
     <div class="d-flex gap-2 mt-3">

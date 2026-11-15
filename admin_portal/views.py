@@ -1,9 +1,14 @@
+import os
+import uuid
 from decimal import Decimal, InvalidOperation
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import User
+from django.core.files.storage import default_storage
 from django.db.models import Count, Sum
 from django.shortcuts import redirect, render
+from django.utils.text import get_valid_filename
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
@@ -69,7 +74,20 @@ def churn_monitoring(request):
     })
 
 
-def _parse_product_form(post):
+def _save_product_image(uploaded_file):
+    """Save an uploaded clothing image and return its MEDIA URL, or None."""
+    if not uploaded_file:
+        return None
+    filename = get_valid_filename(uploaded_file.name) or "product-image"
+    ext = os.path.splitext(filename)[1].lower() or ".jpg"
+    path = f"products/{uuid.uuid4().hex}{ext}"
+    saved = default_storage.save(path, uploaded_file)
+    url = settings.MEDIA_URL.rstrip("/") + "/" + saved.lstrip("/")
+    return url
+
+
+def _parse_product_form(request, existing_product=None):
+    post = request.POST
     name = post.get("name", "").strip()
     category = post.get("category", "").strip()
     description = post.get("description", "").strip()
@@ -79,7 +97,20 @@ def _parse_product_form(post):
     sizes = [s.strip() for s in post.get("sizes", "").split(",") if s.strip()]
     colors = [c.strip() for c in post.get("colors", "").split(",") if c.strip()]
     image_url = post.get("image_url", "").strip()
+    remove_image = post.get("remove_image") == "on"
+    uploaded = request.FILES.get("image_file")
     is_active = post.get("is_active") == "on"
+
+    uploaded_url = _save_product_image(uploaded)
+    if remove_image:
+        final_image = ""
+    elif uploaded_url:
+        final_image = uploaded_url
+    elif image_url:
+        final_image = image_url
+    else:
+        final_image = (existing_product or {}).get("image_url", "")
+
     data = {
         "name": name,
         "category": category,
@@ -90,9 +121,8 @@ def _parse_product_form(post):
         "sizes": sizes,
         "colors": colors,
         "is_active": is_active,
+        "image_url": final_image,
     }
-    if image_url:
-        data["image_url"] = image_url
     return data, name and category and price > 0
 
 
@@ -117,7 +147,7 @@ def product_management(request):
 @admin_required
 def add_product(request):
     if request.method == "POST":
-        data, valid = _parse_product_form(request.POST)
+        data, valid = _parse_product_form(request)
         if not valid:
             messages.error(request, "Name, category and a positive price are required.")
         else:
@@ -143,7 +173,7 @@ def edit_product(request, product_id):
         return redirect("admin_portal:product_management")
 
     if request.method == "POST":
-        data, valid = _parse_product_form(request.POST)
+        data, valid = _parse_product_form(request, existing_product=product)
         if not valid:
             messages.error(request, "Name, category and a positive price are required.")
         else:

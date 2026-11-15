@@ -84,8 +84,10 @@
           <button class="btn btn-outline-dark btn-sm">Submit review</button>
         </form>
       </div></div>
+    {% elif user.is_authenticated and already_reviewed %}
+      <div class="alert alert-light border mt-3 mb-0 small">Thanks! You’ve already reviewed this clothing item.</div>
     {% elif user.is_authenticated %}
-      <p class="text-muted small mt-2">You can review clothes you've purchased (once per item).</p>
+      <p class="text-muted small mt-2">You can review clothes you've purchased (once per item). Place a completed order for this item to leave a review.</p>
     {% else %}
       <p class="text-muted small mt-2"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to review items you've purchased.</p>
     {% endif %}

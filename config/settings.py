@@ -147,6 +147,9 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 # Sessions are used for the shopping cart.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # two weeks
 

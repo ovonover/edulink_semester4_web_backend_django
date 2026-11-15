@@ -106,11 +106,12 @@ def product_detail(request, product_id):
             raise Http404("Product not found")
         similar, similar_source = similar_to(product, k=4)
         reviews = services.get_reviews(product_id)
-        can_review = (
+        has_purchased = (
             request.user.is_authenticated
             and request.user.orders.filter(status="COMPLETED", items__product_id=product_id).exists()
-            and not services.user_has_reviewed(product_id, request.user.id)
         )
+        already_reviewed = request.user.is_authenticated and services.user_has_reviewed(product_id, request.user.id)
+        can_review = has_purchased and not already_reviewed
     except CatalogUnavailable:
         return _catalog_down(request, "catalog/product_detail.html")
 
@@ -122,6 +123,8 @@ def product_detail(request, product_id):
         "similar_source": similar_source,
         "reviews": reviews,
         "can_review": can_review,
+        "has_purchased": has_purchased,
+        "already_reviewed": already_reviewed,
         "rating_range": range(1, 6),
     })
 
