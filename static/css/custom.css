@@ -9,3 +9,4 @@ footer { margin-top: auto; }
 .stat-card { border: 0; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075); }
 .form-help, .helptext { color: #6b7280; font-size: .875rem; display:block; }
 ul.errorlist { color: #dc3545; padding-left: 1rem; margin-bottom: .25rem; }
+#write-review { scroll-margin-top: 80px; }

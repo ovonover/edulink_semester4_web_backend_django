@@ -348,6 +348,24 @@ def user_has_reviewed(product_id, user_id):
     return reviews_col().count_documents({"product_id": str(product_id), "user_id": user_id}, limit=1) > 0
 
 
+def reviewed_product_ids(user_id, product_ids=None):
+    """Return a set of product IDs the user has reviewed. Never raises."""
+    if not user_id:
+        return set()
+    try:
+        query = {"user_id": user_id}
+        if product_ids is not None:
+            ids = [str(i) for i in product_ids]
+            if not ids:
+                return set()
+            query["product_id"] = {"$in": ids}
+        docs = reviews_col().find(query, {"product_id": 1})
+        return {str(d["product_id"]) for d in docs if d.get("product_id")}
+    except PyMongoError as exc:
+        logger.warning("Could not read reviewed product IDs for user %s: %s", user_id, exc)
+        return set()
+
+
 @_wrap
 def add_review(product_id, user_id, username, rating, comment):
     reviews_col().insert_one({

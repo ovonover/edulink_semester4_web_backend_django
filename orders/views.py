@@ -86,10 +86,14 @@ def checkout(request):
 @login_required
 def order_history(request):
     orders = request.user.orders.prefetch_related("items").order_by("-created_at")
-    return render(request, "orders/order_history.html", {"orders": orders})
+    product_ids = {item.product_id for order in orders for item in order.items.all()}
+    reviewed_ids = services.reviewed_product_ids(request.user.id, product_ids)
+    return render(request, "orders/order_history.html", {"orders": orders, "reviewed_ids": reviewed_ids})
 
 
 @login_required
 def order_detail(request, order_id):
     order = get_object_or_404(Order.objects.prefetch_related("items"), id=order_id, user=request.user)
-    return render(request, "orders/order_detail.html", {"order": order})
+    product_ids = [item.product_id for item in order.items.all()]
+    reviewed_ids = services.reviewed_product_ids(request.user.id, product_ids)
+    return render(request, "orders/order_detail.html", {"order": order, "reviewed_ids": reviewed_ids})

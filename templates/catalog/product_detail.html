@@ -66,7 +66,7 @@
     {% endif %}
 
     {% if can_review %}
-      <div class="card mt-3"><div class="card-body">
+      <div class="card mt-3" id="write-review"><div class="card-body">
         <h3 class="h6">Write a review</h3>
         <form method="post" action="{% url 'catalog:add_review' product.id %}">
           {% csrf_token %}
