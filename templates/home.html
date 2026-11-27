@@ -1,25 +1,36 @@
-{% extends "base.html" %}
-{% block title %}Home | Thread & Trend{% endblock %}
-{% block content %}
-{% if catalog_error %}
-  <div class="alert alert-warning">{{ catalog_error }}</div>
+{% extends "base.html" %} {% block title %}Home | Thread & Trend{% endblock %}
+{% block content %} {% if catalog_error %}
+<div class="alert alert-warning">{{ catalog_error }}</div>
 {% endif %}
 
 <section class="hero p-4 p-md-5 mb-4">
   <div class="row align-items-center">
     <div class="col-lg-7">
-      <h1 class="display-6 fw-bold mb-2">Dress smarter with Thread &amp; Trend</h1>
-      <p class="lead mb-3 text-white-50">Discover clothes picked for your style — from everyday essentials to standout outfits, with personalized recommendations.</p>
-      <a href="{% url 'catalog:product_list' %}" class="btn btn-warning btn-lg">Shop all clothes</a>
+      <h1 class="display-6 fw-bold mb-2">
+        Dress smarter with Thread &amp; Trend
+      </h1>
+      <p class="lead mb-3 text-white-50">
+        Discover clothes picked for your style — from everyday essentials to
+        standout outfits, with personalized recommendations.
+      </p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-warning btn-lg"
+        >Shop all clothes</a
+      >
     </div>
     <div class="col-lg-5 mt-3 mt-lg-0">
       <div class="bg-white text-dark rounded p-3">
         <div class="fw-semibold mb-2">Browse by category</div>
         <div class="d-flex flex-wrap gap-2">
           {% for c in categories %}
-            <a class="badge rounded-pill text-bg-light border text-decoration-none" href="{% url 'catalog:product_list' %}?category={{ c|urlencode }}">{{ c }}</a>
+          <a
+            class="badge rounded-pill text-bg-light border text-decoration-none"
+            href="{% url 'catalog:product_list' %}?category={{ c|urlencode }}"
+            >{{ c }}</a
+          >
           {% empty %}
-            <span class="text-muted small">Categories will appear once the clothes catalog is loaded.</span>
+          <span class="text-muted small"
+            >Categories will appear once the clothes catalog is loaded.</span
+          >
           {% endfor %}
         </div>
       </div>
@@ -30,15 +41,19 @@
 <section class="mb-4">
   <div class="d-flex justify-content-between align-items-center mb-2">
     <h2 class="h4 mb-0">Recommended for you</h2>
-    {% if rec_source %}<span class="badge text-bg-light border">Source: {{ rec_source|upper }}</span>{% endif %}
+    {% if rec_source %}<span class="badge text-bg-light border"
+      >Source: {{ rec_source|upper }}</span
+    >{% endif %}
   </div>
   <div class="row g-3">
     {% for p in recommended %}
-      <div class="col-6 col-md-3">
-        {% include "catalog/_product_card.html" with product=p %}
-      </div>
+    <div class="col-6 col-md-3">
+      {% include "catalog/_product_card.html" with product=p %}
+    </div>
     {% empty %}
-      <div class="col-12 text-muted">No recommendations yet — explore our clothes catalog to get started.</div>
+    <div class="col-12 text-muted">
+      No recommendations yet — explore our clothes catalog to get started.
+    </div>
     {% endfor %}
   </div>
 </section>
@@ -48,16 +63,24 @@
     <h2 class="h4 mb-2">New arrivals</h2>
     <div class="row g-3">
       {% for p in new_arrivals %}
-        <div class="col-6">{% include "catalog/_product_card.html" with product=p %}</div>
-      {% empty %}<div class="text-muted">No new arrivals.</div>{% endfor %}
+      <div class="col-6">
+        {% include "catalog/_product_card.html" with product=p %}
+      </div>
+      {% empty %}
+      <div class="text-muted">No new arrivals.</div>
+      {% endfor %}
     </div>
   </section>
   <section class="col-md-6">
     <h2 class="h4 mb-2">Top rated clothes</h2>
     <div class="row g-3">
       {% for p in top_rated %}
-        <div class="col-6">{% include "catalog/_product_card.html" with product=p %}</div>
-      {% empty %}<div class="text-muted">No rated items yet.</div>{% endfor %}
+      <div class="col-6">
+        {% include "catalog/_product_card.html" with product=p %}
+      </div>
+      {% empty %}
+      <div class="text-muted">No rated items yet.</div>
+      {% endfor %}
     </div>
   </section>
 </div>

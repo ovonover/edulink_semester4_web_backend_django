@@ -1,15 +1,18 @@
-{% extends "base.html" %}
-{% block title %}Add Clothing Item | Thread & Trend{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}Add Clothing Item | Thread & Trend {% endblock %} {% block content %}
 <h1 class="h3 mb-3">Add clothing item</h1>
-<div class="card shadow-sm"><div class="card-body">
-  <form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {% include "admin_portal/_product_form_fields.html" with product=product %}
-    <div class="d-flex gap-2 mt-3">
-      <button class="btn btn-dark">Create product</button>
-      <a href="{% url 'admin_portal:product_management' %}" class="btn btn-outline-secondary">Cancel</a>
-    </div>
-  </form>
-</div></div>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %} {% include "admin_portal/_product_form_fields.html" with product=product %}
+      <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-dark">Create product</button>
+        <a
+          href="{% url 'admin_portal:product_management' %}"
+          class="btn btn-outline-secondary"
+          >Cancel</a
+        >
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

@@ -1,72 +1,108 @@
-{% extends "base.html" %}
-{% block title %}{{ product.name|default:"Product" }} | Thread & Trend{% endblock %}
-{% block content %}
-{% if catalog_error %}<div class="alert alert-warning">{{ catalog_error }}</div>{% endif %}
-{% if not product %}
-  <div class="alert alert-light border">Product details are unavailable.</div>
+{% extends "base.html" %} {% block title %}{{ product.name|default:"Product" }}
+| Thread & Trend{% endblock %} {% block content %} {% if catalog_error %}
+<div class="alert alert-warning">{{ catalog_error }}</div>
+{% endif %} {% if not product %}
+<div class="alert alert-light border">Product details are unavailable.</div>
 {% else %}
 <div class="row g-4">
   <div class="col-md-5">
     {% if product.image_url %}
-      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="img-fluid rounded border bg-white">
+    <img
+      src="{{ product.image_url }}"
+      alt="{{ product.name }}"
+      class="img-fluid rounded border bg-white"
+    />
     {% else %}
-      <div class="ratio ratio-1x1 rounded border bg-white d-flex align-items-center justify-content-center text-muted">{{ product.category }}</div>
+    <div
+      class="ratio ratio-1x1 rounded border bg-white d-flex align-items-center justify-content-center text-muted"
+    >
+      {{ product.category }}
+    </div>
     {% endif %}
   </div>
   <div class="col-md-7">
     <div class="text-muted small mb-1">{{ product.category }}</div>
     <h1 class="h3">{{ product.name }}</h1>
-    <div class="mb-2"><span class="fs-4 fw-semibold">${{ product.price }}</span>
-      {% if product.rating %}<span class="ms-2 text-muted">★ {{ product.rating }} ({{ product.rating_count }})</span>{% endif %}
+    <div class="mb-2">
+      <span class="fs-4 fw-semibold">${{ product.price }}</span> {% if product.rating %}<span class="ms-2 text-muted"
+        >★ {{ product.rating }} ({{ product.rating_count }})</span
+      >{% endif %}
     </div>
     <p>{{ product.description }}</p>
     <div class="mb-2 small text-muted">
-      {% if product.colors %}<div><strong>Colors:</strong> {{ product.colors|join:", " }}</div>{% endif %}
-      {% if product.tags %}<div><strong>Tags:</strong> {{ product.tags|join:", " }}</div>{% endif %}
-      <div><strong>Stock:</strong> {% if product.in_stock %}{{ product.stock }} available{% if product.low_stock %} (low){% endif %}{% else %}Out of stock{% endif %}</div>
+      {% if product.colors %}
+      <div><strong>Colors:</strong> {{ product.colors|join:", " }}</div>
+      {% endif %} {% if product.tags %}
+      <div><strong>Tags:</strong> {{ product.tags|join:", " }}</div>
+      {% endif %}
+      <div>
+        <strong>Stock:</strong> {% if product.in_stock %}{{ product.stock }}
+        available{% if product.low_stock %} (low){% endif %}{% else %}Out of
+        stock{% endif %}
+      </div>
     </div>
 
-    <form method="post" action="{% url 'cart:add' product.id %}" class="row g-2 align-items-end mb-3">
+    <form
+      method="post"
+      action="{% url 'cart:add' product.id %}"
+      class="row g-2 align-items-end mb-3"
+    >
       {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}" />
       {% if product.sizes %}
       <div class="col-auto">
         <label class="form-label small">Size</label>
         <select name="size" class="form-select" required>
           <option value="">Choose size</option>
-          {% for s in product.sizes %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          {% for s in product.sizes %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
         </select>
       </div>
       {% endif %}
       <div class="col-auto">
         <label class="form-label small">Qty</label>
-        <input type="number" name="quantity" value="1" min="1" max="10" class="form-control" style="width:90px">
+        <input
+          type="number"
+          name="quantity"
+          value="1"
+          min="1"
+          max="10"
+          class="form-control"
+          style="width: 90px"
+        />
       </div>
       <div class="col-auto">
-        <button class="btn btn-dark" {% if not product.in_stock %}disabled{% endif %}>Add to cart</button>
+        <button
+          class="btn btn-dark"
+          {% if not product.in_stock %}disabled{% endif %}
+        >
+          Add to cart
+        </button>
       </div>
     </form>
   </div>
 </div>
 
-<hr class="my-4">
+<hr class="my-4" />
 <div class="row g-4">
   <div class="col-lg-7">
     <h2 class="h5">Customer reviews</h2>
-    {% if reviews %}
-      {% for r in reviews %}
-        <div class="border rounded p-3 mb-2 bg-white">
-          <div class="d-flex justify-content-between"><strong>{{ r.username }}</strong><span>★ {{ r.rating }}/5</span></div>
-          <div class="text-muted small">{{ r.created_at }}</div>
-          <p class="mb-0 mt-1">{{ r.comment|default:"(No comment)" }}</p>
-        </div>
-      {% endfor %}
-    {% else %}
-      <p class="text-muted">No reviews yet. Be the first to review this clothing item after purchase.</p>
-    {% endif %}
-
-    {% if can_review %}
-      <div class="card mt-3" id="write-review"><div class="card-body">
+    {% if reviews %} {% for r in reviews %}
+    <div class="border rounded p-3 mb-2 bg-white">
+      <div class="d-flex justify-content-between">
+        <strong>{{ r.username }}</strong><span>★ {{ r.rating }}/5</span>
+      </div>
+      <div class="text-muted small">{{ r.created_at }}</div>
+      <p class="mb-0 mt-1">{{ r.comment|default:"(No comment)" }}</p>
+    </div>
+    {% endfor %} {% else %}
+    <p class="text-muted">
+      No reviews yet. Be the first to review this clothing item after purchase.
+    </p>
+    {% endif %} {% if can_review %}
+    <div class="card mt-3" id="write-review">
+      <div class="card-body">
         <h3 class="h6">Write a review</h3>
         <form method="post" action="{% url 'catalog:add_review' product.id %}">
           {% csrf_token %}
@@ -74,37 +110,57 @@
             <label class="form-label small">Rating</label>
             <select name="rating" class="form-select" required>
               <option value="">Select</option>
-              {% for i in rating_range %}<option value="{{ i }}">{{ i }} star{{ i|pluralize }}</option>{% endfor %}
+              {% for i in rating_range %}
+              <option value="{{ i }}">{{ i }} star{{ i|pluralize }}</option>
+              {% endfor %}
             </select>
           </div>
           <div class="mb-2">
             <label class="form-label small">Comment</label>
-            <textarea name="comment" class="form-control" rows="3" maxlength="1000" placeholder="How did this item fit and feel?"></textarea>
+            <textarea
+              name="comment"
+              class="form-control"
+              rows="3"
+              maxlength="1000"
+              placeholder="How did this item fit and feel?"
+            ></textarea>
           </div>
           <button class="btn btn-outline-dark btn-sm">Submit review</button>
         </form>
-      </div></div>
+      </div>
+    </div>
     {% elif user.is_authenticated and already_reviewed %}
-      <div class="alert alert-light border mt-3 mb-0 small">Thanks! You’ve already reviewed this clothing item.</div>
+    <div class="alert alert-light border mt-3 mb-0 small">
+      Thanks! You’ve already reviewed this clothing item.
+    </div>
     {% elif user.is_authenticated %}
-      <p class="text-muted small mt-2">You can review clothes you've purchased (once per item). Place a completed order for this item to leave a review.</p>
+    <p class="text-muted small mt-2">
+      You can review clothes you've purchased (once per item). Place a completed
+      order for this item to leave a review.
+    </p>
     {% else %}
-      <p class="text-muted small mt-2"><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to review items you've purchased.</p>
+    <p class="text-muted small mt-2">
+      <a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to review
+      items you've purchased.
+    </p>
     {% endif %}
   </div>
   <div class="col-lg-5">
     <div class="d-flex justify-content-between align-items-center mb-2">
       <h2 class="h5 mb-0">Similar clothes</h2>
-      {% if similar_source %}<span class="badge text-bg-light border">{{ similar_source|upper }}</span>{% endif %}
+      {% if similar_source %}<span class="badge text-bg-light border"
+        >{{ similar_source|upper }}</span
+      >{% endif %}
     </div>
     <div class="row g-2">
       {% for p in similar %}
-        <div class="col-6">{% include "catalog/_product_card.html" with product=p %}</div>
+      <div class="col-6">
+        {% include "catalog/_product_card.html" with product=p %}
+      </div>
       {% empty %}
-        <div class="text-muted">No similar items found.</div>
+      <div class="text-muted">No similar items found.</div>
       {% endfor %}
     </div>
   </div>
 </div>
-{% endif %}
-{% endblock %}
+{% endif %} {% endblock %}

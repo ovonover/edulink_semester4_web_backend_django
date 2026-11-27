@@ -1,0 +1,53 @@
+{% extends "base.html" %} {% block title %}User Analytics | Thread & Trend{% endblock %} {% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">User analytics</h1>
+  <a class="btn btn-sm btn-outline-dark" href="{% url 'admin_portal:dashboard' %}"
+    >Dashboard</a
+  >
+</div>
+<div class="row g-4 mb-4">
+  {% for chart in charts %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5 mb-2">{{ chart.title }}</h2>
+        <canvas id="chart_{{ chart.id }}" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-muted">No analytics available yet.</div>
+  {% endfor %}
+</div>
+{{ charts|json_script:"analytics-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script>
+const analyticsCharts = JSON.parse(
+  document.getElementById("analytics-data").textContent
+);
+analyticsCharts.forEach((chart) => {
+  const canvas = document.getElementById("chart_" + chart.id);
+  if (!canvas) {
+    return;
+  }
+  const datasets = (chart.datasets || []).map((ds) => ({
+    label: ds.label,
+    data: ds.data,
+    backgroundColor: ds.backgroundColor,
+    borderColor: ds.borderColor || "#1e40af",
+    borderWidth: ds.borderWidth || 1,
+    tension: 0.3,
+  }));
+  new Chart(canvas, {
+    type: chart.type,
+    data: { labels: chart.labels, datasets },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "top" } },
+      indexAxis: chart.indexAxis || "x",
+      scales: { y: { beginAtZero: true } },
+    },
+  });
+});
+</script>
+{% endblock %}

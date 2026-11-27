@@ -6,12 +6,14 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.files.storage import default_storage
-from django.db.models import Count, Sum
+from django.db.models import Avg, Count, Sum
+from django.db.models.functions import TruncMonth
 from django.shortcuts import redirect, render
 from django.utils.text import get_valid_filename
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
+from accounts.models import Profile
 from catalog import services as catalog_services
 from catalog.services import CatalogUnavailable
 from ml_integration import client as ml_client
@@ -60,9 +62,11 @@ def churn_monitoring(request):
             by_id[p.get("user_id")] = p
     for u in users:
         pred = by_id.get(u.id, {})
+        prob = pred.get("churn_probability")
         predictions.append({
             "user": u,
-            "churn_probability": pred.get("churn_probability"),
+            "churn_probability": prob,
+            "churn_pct": round(float(prob) * 100, 1) if prob is not None else None,
             "risk_level": pred.get("risk_level", "Unavailable"),
             "orders": getattr(u, "completed_orders", 0) or 0,
             "spend": getattr(u, "completed_spend", 0) or 0,
@@ -229,3 +233,118 @@ def model_metrics(request):
         "health": health,
         "ml_available": metrics is not None,
     })
+
+
+def _chart(chart_id, title, chart_type, labels, datasets, index_axis=None):
+    """Build a Chart.js spec (id, title, type, labels, datasets) from rows."""
+    spec = {
+        "id": chart_id,
+        "title": title,
+        "type": chart_type,
+        "labels": labels if labels else ["No data yet"],
+        "datasets": datasets,
+    }
+    if index_axis:
+        spec["indexAxis"] = index_axis
+    return spec
+
+
+@admin_required
+def users_analytics(request):
+    """Analytics for the admin portal, built from the users data in the database."""
+    role_rows = User.objects.values("profile__role").annotate(c=Count("id")).order_by("profile__role")
+
+    month_rows = (
+        User.objects.annotate(month=TruncMonth("date_joined"))
+        .values("month")
+        .annotate(c=Count("id"))
+        .order_by("month")
+    )
+
+    status_rows = Order.objects.values("status").annotate(c=Count("id")).order_by("status")
+
+    revenue_rows = (
+        Order.objects.filter(status="COMPLETED")
+        .annotate(month=TruncMonth("created_at"))
+        .values("month")
+        .annotate(total=Sum("total_amount"))
+        .order_by("month")
+    )
+
+    top_rows = (
+        Order.objects.filter(status="COMPLETED")
+        .values("user__username")
+        .annotate(total=Sum("total_amount"), orders=Count("id"))
+        .order_by("-total")[:8]
+    )
+
+    gender_rows = (
+        User.objects.exclude(profile__gender="").exclude(profile__gender__isnull=True)
+        .values("profile__gender")
+        .annotate(c=Count("id"))
+        .order_by("profile__gender")
+    )
+
+    tenure_rows = Profile.objects.values("role").annotate(avg=Avg("tenure_days")).order_by("role")
+
+    device_buckets = {}
+    for value in User.objects.values_list("profile__total_devices_registered", flat=True):
+        key = "3+" if (value or 0) >= 3 else str(value or 0)
+        device_buckets[key] = device_buckets.get(key, 0) + 1
+    device_labels = sorted(device_buckets, key=lambda k: (k == "3+", int(k) if k != "3+" else 3))
+
+    pie_colors = ["#6366f1", "#22c55e", "#f97316", "#8b5cf6", "#ec4899", "#14b8a6"]
+
+    charts = [
+        _chart(
+            "users_by_role", "Users by role", "pie",
+            [r["profile__role"] or "UNKNOWN" for r in role_rows],
+            [{"label": "Users", "data": [r["c"] for r in role_rows],
+              "backgroundColor": pie_colors, "borderColor": "#ffffff", "borderWidth": 1}],
+        ),
+        _chart(
+            "new_users_per_month", "New users per month", "bar",
+            [m["month"].strftime("%Y-%m") for m in month_rows],
+            [{"label": "New users", "data": [m["c"] for m in month_rows],
+              "backgroundColor": "#3b82f6"}],
+        ),
+        _chart(
+            "orders_by_status", "Orders by status", "pie",
+            [s["status"] for s in status_rows],
+            [{"label": "Orders", "data": [s["c"] for s in status_rows],
+              "backgroundColor": pie_colors, "borderColor": "#ffffff", "borderWidth": 1}],
+        ),
+        _chart(
+            "revenue_per_month", "Completed revenue per month ($)", "bar",
+            [r["month"].strftime("%Y-%m") for r in revenue_rows],
+            [{"label": "Revenue ($)", "data": [float(r["total"] or 0) for r in revenue_rows],
+              "backgroundColor": "#10b981"}],
+        ),
+        _chart(
+            "top_customers_by_spend", "Top customers by completed spend ($)", "bar",
+            [r["user__username"] for r in top_rows],
+            [{"label": "Completed spend ($)", "data": [float(r["total"] or 0) for r in top_rows],
+              "backgroundColor": "#a855f7"}],
+            index_axis="y",
+        ),
+        _chart(
+            "gender_distribution", "Users by gender (users who shared it)", "pie",
+            [g["profile__gender"] for g in gender_rows],
+            [{"label": "Users", "data": [g["c"] for g in gender_rows],
+              "backgroundColor": pie_colors, "borderColor": "#ffffff", "borderWidth": 1}],
+        ),
+        _chart(
+            "devices_registered_per_user", "Registered devices per user", "bar",
+            device_labels,
+            [{"label": "Users", "data": [device_buckets[k] for k in device_labels],
+              "backgroundColor": "#f59e0b"}],
+        ),
+        _chart(
+            "avg_tenure_by_role", "Average tenure (days) by role", "bar",
+            [t["role"] or "UNKNOWN" for t in tenure_rows],
+            [{"label": "Avg days", "data": [float(t["avg"] or 0) for t in tenure_rows],
+              "backgroundColor": "#8b5cf6"}],
+        ),
+    ]
+
+    return render(request, "admin_portal/users_analytics.html", {"charts": charts})

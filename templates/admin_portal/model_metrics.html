@@ -1,36 +1,56 @@
-{% extends "base.html" %}
-{% block title %}Model Metrics | Thread & Trend{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}Model Metrics | Thread & Trend{% endblock %} {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">ML model metrics</h1>
-  <a href="{% url 'admin_portal:dashboard' %}" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
+  <a
+    href="{% url 'admin_portal:dashboard' %}"
+    class="btn btn-sm btn-outline-secondary"
+    >Back to dashboard</a
+  >
 </div>
 
 <div class="row g-4">
   <div class="col-lg-5">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Service health</h2>
-      {% if health %}
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Service health</h2>
+        {% if health %}
         <span class="badge text-bg-success mb-2">Healthy</span>
         <table class="table table-sm mb-0">
           {% for k, v in health.items %}
-            <tr><th class="w-50">{{ k }}</th><td>{{ v }}</td></tr>
+          <tr>
+            <th class="w-50">{{ k }}</th>
+            <td>{{ v }}</td>
+          </tr>
           {% endfor %}
         </table>
-      {% else %}
-        <div class="alert alert-warning mb-0">ML service is unavailable. Recommendations fall back to popularity/category logic and churn scores are not computed.</div>
-      {% endif %}
-    </div></div>
+        {% else %}
+        <div class="alert alert-warning mb-0">
+          ML service is unavailable. Recommendations fall back to
+          popularity/category logic and churn scores are not computed.
+        </div>
+        {% endif %}
+      </div>
+    </div>
   </div>
   <div class="col-lg-7">
-    <div class="card shadow-sm h-100"><div class="card-body">
-      <h2 class="h5">Evaluation metrics</h2>
-      {% if metrics %}
-        <pre class="bg-light p-3 rounded small mb-0" style="white-space:pre-wrap">{{ metrics }}</pre>
-      {% else %}
-        <p class="text-muted mb-0">No metrics available. Start the ML microservice to view recommendation and churn model performance.</p>
-      {% endif %}
-    </div></div>
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <h2 class="h5">Evaluation metrics</h2>
+        {% if metrics %}
+        <pre
+          class="bg-light p-3 rounded small mb-0"
+          style="white-space: pre-wrap"
+        >
+{{ metrics }}</pre
+        >
+        {% else %}
+        <p class="text-muted mb-0">
+          No metrics available. Start the ML microservice to view recommendation
+          and churn model performance.
+        </p>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -6,6 +6,7 @@ app_name = "admin_portal"
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
+    path("analytics/", views.users_analytics, name="users_analytics"),
     path("churn/", views.churn_monitoring, name="churn_monitoring"),
     path("products/", views.product_management, name="product_management"),
     path("products/add/", views.add_product, name="add_product"),

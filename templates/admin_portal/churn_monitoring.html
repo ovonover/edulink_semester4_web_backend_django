@@ -1,33 +1,67 @@
-{% extends "base.html" %}
-{% block title %}Churn Monitoring | Thread & Trend{% endblock %}
-{% block content %}
+{% extends "base.html" %} {% block title %}Churn Monitoring | Thread & Trend{% endblock %} {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">Customer churn monitoring</h1>
-  <a href="{% url 'admin_portal:dashboard' %}" class="btn btn-sm btn-outline-secondary">Back to dashboard</a>
+  <a
+    href="{% url 'admin_portal:dashboard' %}"
+    class="btn btn-sm btn-outline-secondary"
+    >Back to dashboard</a
+  >
 </div>
-{% if not ml_available %}<div class="alert alert-warning">ML service unavailable — risk scores may be missing. Feature data is still shown.</div>{% endif %}
-<div class="card shadow-sm"><div class="table-responsive">
-  <table class="table table-sm mb-0 align-middle">
-    <thead class="table-light"><tr><th>User</th><th>Email</th><th>Orders</th><th>Spend</th><th>Churn prob.</th><th>Risk</th></tr></thead>
-    <tbody>
-      {% for p in predictions %}
-      <tr>
-        <td>{{ p.user.username }}</td>
-        <td class="text-muted small">{{ p.user.email }}</td>
-        <td>{{ p.orders }}</td>
-        <td>${{ p.spend|floatformat:2 }}</td>
-        <td>{% if p.churn_probability != None %}{{ p.churn_probability|floatformat:3 }}{% else %}<span class="text-muted">N/A</span>{% endif %}</td>
-        <td>
-          {% if p.risk_level == 'High' %}<span class="badge text-bg-danger">High</span>
-          {% elif p.risk_level == 'Medium' %}<span class="badge text-bg-warning">Medium</span>
-          {% elif p.risk_level == 'Low' %}<span class="badge text-bg-success">Low</span>
-          {% else %}<span class="badge text-bg-secondary">{{ p.risk_level }}</span>{% endif %}
-        </td>
-      </tr>
-      {% empty %}
-      <tr><td colspan="6" class="text-muted">No customer profiles found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div></div>
+{% if not ml_available %}
+<div class="alert alert-warning">
+  ML service unavailable — risk scores may be missing. Feature data is still
+  shown.
+</div>
+{% endif %}
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Orders</th>
+          <th>Spend</th>
+          <th>Churn prob.</th>
+          <th>Risk</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.user.username }}</td>
+          <td class="text-muted small">{{ p.user.email }}</td>
+          <td>{{ p.orders }}</td>
+          <td>${{ p.spend|floatformat:2 }}</td>
+          <td>
+            {% if p.churn_pct is not None %}{{ p.churn_pct }}%{% else %}<span
+              class="text-muted"
+              >N/A</span
+            >{% endif %}
+          </td>
+          <td>
+            {% if p.risk_level == 'HIGH' %}<span class="badge text-bg-danger"
+              >High</span
+            >
+            {% elif p.risk_level == 'MEDIUM' %}<span
+              class="badge text-bg-warning"
+              >Medium</span
+            >
+            {% elif p.risk_level == 'LOW' %}<span class="badge text-bg-success"
+              >Low</span
+            >
+            {% else %}<span class="badge text-bg-secondary"
+              >{{ p.risk_level }}</span
+            >{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-muted">No customer profiles found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 {% endblock %}

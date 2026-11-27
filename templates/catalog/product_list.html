@@ -1,21 +1,39 @@
-{% extends "base.html" %}
-{% block title %}Shop Clothes | Thread & Trend{% endblock %}
+{% extends "base.html" %} {% block title %}Shop Clothes | Thread & Trend {% endblock %} 
 {% block content %}
 <h1 class="h3 mb-3">Shop clothes</h1>
-{% if catalog_error %}<div class="alert alert-warning">{{ catalog_error }}</div>{% endif %}
+{% if catalog_error %}
+<div class="alert alert-warning">{{ catalog_error }}</div>
+{% endif %}
 
 <form method="get" class="card card-body mb-3 shadow-sm">
   <div class="row g-2 align-items-end">
     <div class="col-md-3">
       <label class="form-label small">Search</label>
-      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="T-shirts, jeans, jackets...">
+      <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        class="form-control"
+        placeholder="T-shirts, jeans, jackets..."
+      />
     </div>
     <div class="col-md-2">
       <label class="form-label small">Category</label>
       <select name="category" class="form-select">
         <option value="">All categories</option>
         {% for c in categories %}
-          <option value="{{ c }}" {% if selected_category == c %}selected{% endif %}>{{ c }}</option>
+        <option
+          value="{{ c }}"
+          {%
+          if
+          selected_category=""
+          ="c"
+          %}selected{%
+          endif
+          %}
+        >
+          {{ c }}
+        </option>
         {% endfor %}
       </select>
     </div>
@@ -24,36 +42,71 @@
       <select name="tag" class="form-select">
         <option value="">All tags</option>
         {% for t in tags %}
-          <option value="{{ t }}" {% if selected_tag == t %}selected{% endif %}>{{ t }}</option>
+        <option
+          value="{{ t }}"
+          {%
+          if
+          selected_tag=""
+          ="t"
+          %}selected{%
+          endif
+          %}
+        >
+          {{ t }}
+        </option>
         {% endfor %}
       </select>
     </div>
     <div class="col-md-1">
       <label class="form-label small">Min $</label>
-      <input type="number" step="0.01" name="min_price" value="{{ min_price }}" class="form-control">
+      <input
+        type="number"
+        step="0.01"
+        name="min_price"
+        value="{{ min_price }}"
+        class="form-control"
+      />
     </div>
     <div class="col-md-1">
       <label class="form-label small">Max $</label>
-      <input type="number" step="0.01" name="max_price" value="{{ max_price }}" class="form-control">
+      <input
+        type="number"
+        step="0.01"
+        name="max_price"
+        value="{{ max_price }}"
+        class="form-control"
+      />
     </div>
     <div class="col-md-2">
       <label class="form-label small">Sort</label>
       <select name="sort" class="form-select">
         {% for val,label in sort_options %}
-          <option value="{{ val }}" {% if sort == val %}selected{% endif %}>{{ label }}</option>
+        <option value="{{ val }}" {% if sort == val %}selected{% endif %}>
+          {{ label }}
+        </option>
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-1 d-grid"><button class="btn btn-dark">Filter</button></div>
+    <div class="col-md-1 d-grid">
+      <button class="btn btn-dark">Filter</button>
+    </div>
   </div>
 </form>
 
-<p class="text-muted small">{{ total }} clothing item{{ total|pluralize }} found.</p>
+<p class="text-muted small">
+  {{ total }} clothing item{{ total|pluralize }} found.
+</p>
 <div class="row g-3">
   {% for p in products %}
-    <div class="col-6 col-md-4 col-lg-3">{% include "catalog/_product_card.html" with product=p %}</div>
+  <div class="col-6 col-md-4 col-lg-3">
+    {% include "catalog/_product_card.html" with product=p %}
+  </div>
   {% empty %}
-    <div class="col-12"><div class="alert alert-light border">No clothes matched your filters. Try broadening your search.</div></div>
+  <div class="col-12">
+    <div class="alert alert-light border">
+      No clothes matched your filters. Try broadening your search.
+    </div>
+  </div>
   {% endfor %}
 </div>
 
@@ -61,11 +114,14 @@
 <nav class="mt-4">
   <ul class="pagination">
     {% for n in page_range %}
-      <li class="page-item {% if n == page %}active{% endif %}">
-        <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ n }}">{{ n }}</a>
-      </li>
+    <li class="page-item {% if n == page %}active{% endif %}">
+      <a
+        class="page-link"
+        href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ n }}"
+        >{{ n }}</a
+      >
+    </li>
     {% endfor %}
   </ul>
 </nav>
-{% endif %}
-{% endblock %}
+{% endif %} {% endblock %}
