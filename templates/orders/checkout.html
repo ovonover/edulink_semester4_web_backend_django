@@ -1,48 +1,35 @@
-{% extends "base.html" %} {% block title %}Checkout | Thread & Trend{% endblock
-%} {% block content %}
+{% extends "base.html" %}
+{% block title %}Checkout | Thread & Trend{% endblock %}
+{% block content %}
 <h1 class="h3 mb-3">Checkout</h1>
 <div class="row g-4">
   <div class="col-lg-7">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h2 class="h5">Review your clothing order</h2>
-        <ul class="list-group list-group-flush">
-          {% for line in lines %}
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">Review your clothing order</h2>
+      <ul class="list-group list-group-flush">
+        {% for line in lines %}
           <li class="list-group-item d-flex justify-content-between">
             <div>
               <div class="fw-semibold">{{ line.product.name }}</div>
-              <div class="text-muted small">
-                {{ line.product.category }}{% if line.size %} · Size {{
-                line.size }}{% endif %} · Qty {{ line.quantity }}
-              </div>
+              <div class="text-muted small">{{ line.product.category }}{% if line.size %} · Size {{ line.size }}{% endif %} · Qty {{ line.quantity }}</div>
             </div>
             <div class="fw-semibold">${{ line.subtotal }}</div>
           </li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-    <div class="alert alert-info mt-3 small mb-0">
-      This is a demo clothes store checkout. Placing the order will reserve
-      stock and mark it as completed.
-    </div>
+        {% endfor %}
+      </ul>
+    </div></div>
+    <div class="alert alert-info mt-3 small mb-0">This is a demo clothes store checkout. Placing the order will reserve stock and mark it as completed.</div>
   </div>
   <div class="col-lg-5">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h2 class="h5">Summary</h2>
-        <div class="d-flex justify-content-between fs-5 fw-semibold mb-3">
-          <span>Total</span><span>${{ total }}</span>
-        </div>
-        <form method="post">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-dark w-100">Place order</button>
-        </form>
-        <a href="{% url 'cart:detail' %}" class="btn btn-link w-100 mt-1"
-          >Back to cart</a
-        >
-      </div>
-    </div>
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5">Summary</h2>
+      <div class="d-flex justify-content-between fs-5 fw-semibold mb-3"><span>Total</span><span>${{ total }}</span></div>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-dark w-100">Place order</button>
+      </form>
+      <a href="{% url 'cart:detail' %}" class="btn btn-link w-100 mt-1">Back to cart</a>
+    </div></div>
   </div>
 </div>
 {% endblock %}
